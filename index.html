@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Valentine Film</title><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet"><style>
+body {
+  margin: 0;
+  overflow: hidden;
+  height: 100vh;
+  font-family: 'Dancing Script', cursive;
+  background: radial-gradient(circle at center, #1a001f 0%, #000000 70%);
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.film-container {
+  position: absolute;
+  bottom: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  text-align: center;
+  color: white;
+  font-size: 26px;
+  line-height: 1.5;
+  text-shadow: 0 0 15px rgba(255,255,255,0.9);
+  z-index: 2;
+  transition: transform 20s linear;
+}
+
+.film-container.scroll {
+  transform: translate(-50%, -220vh);
+}
+
+.photo {
+  width: 200px;
+  border-radius: 20px;
+  margin: 40px auto;
+  display: block;
+  opacity: 0;
+  transform: translateY(60px);
+  transition: opacity 3s ease, transform 10s linear;
+}
+
+.photo.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.final-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffb3d9;
+  font-size: 64px;
+  text-align: center;
+  text-shadow: 0 0 25px #ff66cc, 0 0 50px #ff66cc;
+  z-index: 3;
+}
+
+audio { display: none; }
+</style></head><body>
+<audio id="music" autoplay loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio><canvas id="canvas"></canvas>
+
+<div class="film-container" id="film">
+  <div id="text"></div>
+  <img src="photo1.jpg" class="photo" id="p1">
+  <img src="photo2.jpg" class="photo" id="p2">
+  <img src="photo3.jpg" class="photo" id="p3">
+</div><div class="final-text" id="final"></div><script>
+const messageText = `Happy Valentine's day! Yêu em lắm, cảm ơn em vì đã bên cạnh anh đến bây giờ. Tuy có nhiều sóng gió, nhưng trộm vía mình vẫn bên nhau. Chúc cho 2 ta vẫn mãi như vậy, thậm chí là hơn cả thế nữa nhé! Love you💗`;
+
+const finalText = "LOVE YOU FOREVER AND EVER! 💝";
+
+const textDiv = document.getElementById('text');
+const film = document.getElementById('film');
+const finalDiv = document.getElementById('final');
+const music = document.getElementById('music');
+
+let i = 0;
+function typeFilmText() {
+  if (i < messageText.length) {
+    textDiv.innerHTML += messageText.charAt(i);
+    i++;
+    setTimeout(typeFilmText, 40);
+  } else {
+    showPhotos();
+    setTimeout(() => film.classList.add('scroll'), 1000);
+    setTimeout(typeFinalText, 22000);
+  }
+}
+
+function showPhotos() {
+  setTimeout(()=>p1.classList.add('show'), 1000);
+  setTimeout(()=>p2.classList.add('show'), 5000);
+  setTimeout(()=>p3.classList.add('show'), 9000);
+}
+
+let j = 0;
+function typeFinalText() {
+  if (j < finalText.length) {
+    finalDiv.innerHTML += finalText.charAt(j);
+    j++;
+    setTimeout(typeFinalText, 80);
+  }
+}
+
+// Background stars + heart fireworks
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const stars = [];
+for (let s = 0; s < 120; s++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5,
+    a: Math.random()
+  });
+}
+
+const fireworks = [];
+
+class HeartFirework {
+  constructor() {
+    this.x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+    this.y = Math.random() * canvas.height * 0.6 + canvas.height * 0.1;
+    this.particles = [];
+    const colors = ['#ff4d6d','#ff85a1','#ff99c8','#ffccd5'];
+    const color = colors[Math.floor(Math.random()*colors.length)];
+
+    for (let t = 0; t < Math.PI*2; t += 0.1) {
+      const hx = 16*Math.pow(Math.sin(t),3);
+      const hy = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+      this.particles.push({
+        x: this.x,
+        y: this.y,
+        vx: hx*0.4,
+        vy: -hy*0.4,
+        life: 80,
+        color
+      });
+    }
+  }
+
+  update() {
+    this.particles.forEach(p=>{
+      p.x+=p.vx;
+      p.y+=p.vy;
+      p.vx*=0.98;
+      p.vy*=0.98;
+      p.life--;
+    });
+    this.particles=this.particles.filter(p=>p.life>0);
+  }
+
+  draw() {
+    this.particles.forEach(p=>{
+      ctx.fillStyle=p.color;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,2,0,Math.PI*2);
+      ctx.fill();
+    });
+  }
+}
+
+function drawStars() {
+  stars.forEach(star=>{
+    star.a += (Math.random()-0.5)*0.05;
+    star.a = Math.max(0.1, Math.min(1, star.a));
+    ctx.fillStyle = `rgba(255,255,255,${star.a})`;
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.r, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+
+function animate() {
+  ctx.fillStyle='rgba(0,0,0,0.25)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  drawStars();
+
+  if (Math.random()<0.04) fireworks.push(new HeartFirework());
+
+  fireworks.forEach((fw,i)=>{
+    fw.update();
+    fw.draw();
+    if(fw.particles.length===0) fireworks.splice(i,1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+canvas.addEventListener('click', ()=>{
+  music.play().catch(()=>{});
+  if (i===0) typeFilmText();
+});
+</script></body>
+</html>
